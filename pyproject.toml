@@ -15,3 +15,7 @@ ignore = ["E501"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-v"
+# Make the repository root importable so `import server` resolves when pytest is
+# invoked as a bare `pytest` command (the console-script entry point does not
+# add the current working directory to sys.path, unlike `python -m pytest`).
+pythonpath = ["."]

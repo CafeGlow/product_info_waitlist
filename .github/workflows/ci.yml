@@ -33,4 +33,10 @@ jobs:
         run: pytest
 
       - name: Security audit dependencies
-        run: pip-audit -r requirements.txt
+        # CVE-2026-137940 (Pillow ImageMath INT32_MIN divide overflow) is not yet
+        # fixed in any released Pillow version. The vulnerable path requires a
+        # crafted TIFF in ImageMath mode "I"; this service only ever opens its
+        # own PNG assets from jagave_images/ and never accepts user-supplied
+        # image input, so the code path is unreachable. Remove this ignore as
+        # soon as a patched Pillow release is available.
+        run: pip-audit -r requirements.txt --ignore CVE-2026-137940
