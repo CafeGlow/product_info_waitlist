@@ -1,124 +1,131 @@
-# JAGAVE — Internal Documentation
+# JAGAVE — Pre-Launch Site & Waitlist API
 
-> **Intended audience:** Internal team only. Not for external distribution.
-> This file documents the codebase structure, stack decisions, and development workflow so anyone can pick it up and run.
-
----
+> **Intended audience:** Internal team documentation.
+> Covers the codebase architecture, recent security/reliability/accessibility remediation, local setup, and manual & automated testing procedures.
 
 ## Table of Contents
 
 - [Stack](#stack)
 - [Project Structure](#project-structure)
+- [Summary of Changes](#summary-of-changes)
 - [Quick Start](#quick-start)
 - [Backend: `server.py`](#backend-serverpy)
-- [Frontend: Static Files](#frontend-static-files)
-- [Waitlist Pipeline](#waitlist-pipeline)
+- [Frontend: `static/`](#frontend-static)
 - [Environment Variables](#environment-variables)
+- [Manual Testing Guide](#manual-testing-guide)
+- [Automated Tests & Linting](#automated-tests--linting)
 - [Deployment Notes](#deployment-notes)
 - [Workflow & Conventions](#workflow--conventions)
-
----
 
 ## Stack
 
 | Layer | Choice | Why |
 |---|---|---|
-| **Backend framework** | FastAPI | Modern, async-ready, auto OpenAPI docs at `/docs`. |
-| **ASGI server** | Uvicorn | Standard for FastAPI. |
-| **Database** | Turso (libSQL/SQLite via SQLAlchemy ORM) | Hosted SQLite with an auto-created `waitlist` table. |
-| **Email** | Resend | Simple API, generous free tier (100 emails/day), Python SDK. |
-| **Env config** | python-dotenv | Loads `.env` at import time. |
-| **Frontend** | Vanilla HTML / CSS / JS (no framework) | Served as static files by FastAPI. GSAP + Lenis for animation. |
-
----
+| **Backend framework** | FastAPI | Async-ready API, OpenAPI docs at `/docs`, `BackgroundTasks` for non-blocking email. |
+| **ASGI server** | Uvicorn | Standard ASGI server for FastAPI. |
+| **Database** | Turso (libSQL/SQLite via SQLAlchemy 2.0 ORM) | Hosted SQLite in production; local SQLite (`sqlite:///./waitlist_local.db`) for zero-setup dev/testing. |
+| **Email** | Resend | Transactional welcome email with signed RFC 8058 one-click `List-Unsubscribe`. |
+| **Image Optimization** | Pillow | On-demand allowlisted WebP conversion + 1200×630 Open Graph card + icon generation with in-memory caching. |
+| **Frontend** | Vanilla HTML / CSS / JS (`static/`) | Data-driven via `static/data.json`; GSAP 3.12.5 + ScrollTrigger + Lenis 1.3.13 loaded with SRI hashes. |
 
 ## Project Structure
 
 ```
 .
-├── server.py          # FastAPI app: starts uvicorn, mounts static files, defines /api/waitlist
-├── requirements.txt   # Python dependencies (pip install -r requirements.txt)
-├── .env.example       # Template for environment variables (copy to .env)
-├── .env               # Real env values (gitignored)
-├── .gitignore
-├── README.md          # This file
-├── LAUNCH_CHECKLIST.md# Pre-launch readiness checklist
-├── image-prompts.md   # Prompts for the 11 placeholder images
-│
-├── index.html         # Single-page frontend (home)
-├── privacy.html       # Privacy Policy
-├── terms.html         # Terms of Service
-├── 404.html           # Branded 404 page
-├── style.css          # All styles
-├── script.js          # All JS (GSAP animations + waitlist form submission)
-├── data.json          # All content data (site copy, hero, ingredients, etc.)
-│
-├── favicon.svg        # Site favicon (linked from every page)
-├── robots.txt         # SEO crawl rules
-│
-└── images/            # Drop the 11 product / hero images here (see image-prompts.md)
+├── server.py               # FastAPI app: API routes, /unsubscribe, /healthz, /images/*, isolated static mount
+├── requirements.txt        # Python dependencies
+├── pyproject.toml          # Ruff linter and pytest configuration
+├── Dockerfile              # Non-root production container image with /healthz check
+├── .github/workflows/ci.yml# GitHub Actions CI (ruff + pytest + pip-audit)
+├── .env.example            # Safe placeholder environment template (copy to .env)
+├── .gitignore              # Deduplicated ignore rules (.env, *.db, venv, caches)
+├── README.md               # This file
+├── image-prompts.md        # Semantic image location map (images/*.webp -> jagave_images/*)
+├── tests/
+│   └── test_server.py      # 31 integration tests covering security, API, assets, and unsubscribe
+├── jagave_images/          # High-resolution source PNG photography (optimized on-demand to WebP)
+└── static/                 # ONLY directory exposed via FastAPI StaticFiles("/")
+    ├── index.html          # Single-page home skeleton (JSON-LD, SRI, skip link, aria-live, honeypot)
+    ├── privacy.html        # Privacy Policy (linked from consent checkbox & footer)
+    ├── terms.html          # Terms of Service
+    ├── 404.html            # Branded 404 page
+    ├── style.css           # Consolidated styles (home + legal + 404 + WCAG AA tokens + marquee fix)
+    ├── script.js           # Resilient client logic (independent of GSAP/CDN)
+    ├── data.json           # All home page copy, image paths, and navigation links
+    ├── favicon.svg         # Brand SVG monogram icon
+    ├── robots.txt          # Crawl rules + sitemap reference
+    └── sitemap.xml         # XML sitemap
 ```
 
----
+## Summary of Changes
+
+This branch resolves the findings from the **JAGAVE Codebase & Health Review**:
+
+- **Security & Secrets (A1–A9):**
+  - Isolated static file serving to `static/` and added explicit middleware blocking dotfiles (`.env`, `.git`), `*.py`, and other repository files from being served.
+  - Replaced the committed Turso JWT in `.env.example` with a safe placeholder and cleaned/deduplicated `.gitignore`.
+  - Added per-IP sliding-window rate limiting (`429 Too Many Requests` + `Retry-After`) and a silent `website` honeypot field on `POST /api/waitlist`.
+  - Validated `source` against `^[A-Za-z0-9._-]{1,64}$`.
+  - Replaced raw email logging with non-reversible SHA-256 prefixes (`hash=...`).
+  - Added SHA-384 Subresource Integrity (`integrity` + `crossorigin="anonymous"`) to all CDN scripts.
+  - Upgraded `resend` (`>=2.0.0`) to eliminate the vulnerable `requests==2.31.0` pin and declared `libsql-experimental` explicitly.
+  - Added security response headers (`Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`).
+- **Assets, Legal Pages & Links (B1–B10):**
+  - Mapped all 11 hero/ingredient/preview image slots in `static/data.json` to semantic `images/*.webp` URLs served via an allowlisted Pillow WebP optimizer (~48.8 MB PNGs → ~0.63 MB optimized WebP/JPEG payload).
+  - Created `static/privacy.html`, `static/sitemap.xml`, `static/favicon.svg`, and generated `/favicon.ico`, `/apple-touch-icon.png`, and `/images/og.jpg` (1200×630).
+  - Implemented signed `GET /unsubscribe` (confirmation page) and `POST /unsubscribe` (RFC 8058 One-Click + browser form).
+  - Added `GET /healthz` readiness endpoint, pruned unused CSS classes, and consolidated legal/404 styles into `static/style.css`.
+  - Replaced placeholder `#waitlist` footer links with real destinations (`#features`, `#formula`, `#ritual`, `#about`, `#preview`, `mailto:hello@jagave.com`, `privacy.html`, `terms.html`).
+- **Backend Correctness (C1–C11):**
+  - Normalized emails to lowercase before insert/lookup so case variants return `409 Conflict` instead of duplicate rows.
+  - Dispatched Resend welcome emails via FastAPI `BackgroundTasks` so HTTP responses are non-blocking.
+  - Added a `RequestValidationError` handler returning a plain-string `detail` (preventing `[object Object]` in the UI).
+  - Migrated `@app.on_event("startup")` to FastAPI `lifespan`, narrowed duplicate exception handling, moved CLI port parsing into `parse_port()` inside `main()`, tightened CORS, and aligned `POST /api/waitlist` to return `201 Created`.
+- **Frontend & Accessibility (D1–D13, E1–E12, F1–F10, G1–G2):**
+  - Ported PR #4's `.marquee-group` + `translate3d(calc(-50% - (var(--marquee-gap) / 2)), 0, 0)` marquee loop fix while preserving `master`'s Turso `creator` fix.
+  - Decoupled form submission, navigation, and mobile menu from GSAP/Lenis so a CDN failure never breaks interactivity.
+  - Added inline email validation errors, cached/restored default form helper note, timer cleanup, `ctaHref` per preview card, safe `renderFormattedText()` escaping, `<noscript>` fallback, visible `data.json` retry banner, and lazy/preload image hints.
+  - Fixed WCAG 2.1 AA issues: darkened light-background gold accent to `--gold-text: #7D5E24` (5.81:1 on ivory, 5.28:1 on cream), added `:focus-visible` outlines, added `.sr-only` email label, `role="status" aria-live="polite"`, skip link + `<main>` landmark, accessible mobile menu (`inert`, `visibility: hidden`, `aria-expanded`, Escape-to-close, focus trap), and reduced-motion/idle-pausing cursor.
+  - Unified page/OG/Twitter titles, standardized `JAGAVE` brand casing, normalized peptide dosage to `2,800 mg`, updated legal dates to December 2026, and added JSON-LD structured data.
+- **Tooling & CI (G5):**
+  - Added `tests/test_server.py`, `pyproject.toml`, `Dockerfile`, and `.github/workflows/ci.yml`.
 
 ## Quick Start
 
 ```bash
-# 1. Create a virtual environment (recommended)
+# 1. Create and activate a virtual environment
 python3 -m venv venv
 source venv/bin/activate
 
 # 2. Install dependencies
 pip install -r requirements.txt
 
-# 3. Configure database & email
-cp .env.example .env    # if you have an example file, otherwise edit .env directly
-# Add your Turso auth token and Resend API key to .env
+# 3. Create your local .env from the template (defaults to local SQLite)
+cp .env.example .env
 
 # 4. Start the server
 python server.py        # defaults to port 8000
-python server.py 8080   # custom port
+python server.py 8080   # or pass a custom port
 
-# 5. Open
-#    http://localhost:8000  → frontend
-#    http://localhost:8000/docs → API docs (Swagger)
+# 5. Open in your browser
+#    http://localhost:8000       → Frontend
+#    http://localhost:8000/docs  → OpenAPI / Swagger UI
+#    http://localhost:8000/healthz → Readiness check
 ```
-
-**Note:** The server serves the frontend AND the API on the same port. No CORS issues in production.
-
----
 
 ## Backend: `server.py`
 
-### Architecture
+### Endpoints
 
-```
-server.py
-├── Load .env (python-dotenv)
-├── Define SQLAlchemy model (WaitlistEntry → "waitlist" table)
-├── Create FastAPI app
-│   ├── Startup event → Base.metadata.create_all() (auto-creates table)
-│   ├── POST /api/waitlist  → validates email → inserts → sends Resend email
-│   └── Mount StaticFiles("/") → serves index.html, style.css, script.js, data.json
-└── main() → uvicorn.run()
-```
-
-### API Endpoint
-
-**`POST /api/waitlist`**
-
-Request:
-```json
-{ "email": "user@example.com" }
-```
-
-Responses:
-| Status | Meaning |
-|---|---|
-| `200` | Success — email added, welcome email sent (or skipped if no Resend key) |
-| `409` | Duplicate — email already on the waitlist |
-| `422` | Validation error — email missing or malformed |
-| `503` | Database unavailable |
+| Method & Path | Status Codes | Description |
+|---|---|---|
+| `POST /api/waitlist` | `201`, `409`, `422`, `429`, `503` | Validates & normalizes email + optional `source`, checks rate limit & honeypot, inserts into `waitlist`, queues welcome email via `BackgroundTasks`. |
+| `GET /unsubscribe` | `200`, `400` | Verifies HMAC-SHA256 `token` for `email` and renders a confirmation page (protects against email link scanners). |
+| `POST /unsubscribe` | `200`, `400`, `503` | Verifies `token` and removes `email` from `waitlist`. Supports RFC 8058 `List-Unsubscribe=One-Click` and browser form submits. |
+| `GET /healthz` | `200`, `503` | Executes `SELECT 1` to report database connectivity (`{"status": "ok", "database": "connected"}`). |
+| `GET /images/{filename}` | `200`, `404` | Serves pre-built files in `static/images/` or optimized WebP/JPEG variants from the explicit `IMAGE_MANIFEST` allowlist. |
+| `GET /favicon.ico`, `/apple-touch-icon.png` | `200` | Serves generated brand icons (or overrides in `static/`). |
+| `GET /*` | `200`, `404` | Serves public assets strictly from `static/`; missing paths render `static/404.html`. |
 
 ### Waitlist Table Schema
 
@@ -126,97 +133,133 @@ Responses:
 CREATE TABLE IF NOT EXISTS waitlist (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     email      VARCHAR(320) UNIQUE NOT NULL,
-    source     VARCHAR(64),                   -- attribution: utm_source / ref / source from the form
+    source     VARCHAR(64),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 ```
 
-On startup, the server checks `PRAGMA table_info(waitlist)` and, for an older table, runs:
+## Frontend: `static/`
 
-```sql
-ALTER TABLE waitlist ADD COLUMN source VARCHAR(64);
-```
-
-The statement is only executed when the column is absent, making startup idempotent. For larger future schema changes, switch to Alembic.
-
-### Resend Email
-
-- Triggered immediately after a successful DB insert (fire-and-forget; doesn't block the HTTP response).
-- If `RESEND_API_KEY` is empty or unset, the email step is skipped quietly (logged).
-- The `from` address is built from `RESEND_FROM_NAME` and `RESEND_FROM_EMAIL` (defaults: `JAGAVE <onboarding@resend.dev>`). Replace these with a verified domain before launch.
-- The email includes a `List-Unsubscribe` header and a visible unsubscribe link to comply with CAN-SPAM and Gmail's sender requirements.
-
----
-
-## Frontend: Static Files
-
-The frontend is a vanilla single-page app. All content lives in `data.json`. The flow:
-
-1. `index.html` loads → `script.js` fetches `data.json` → populates DOM.
-2. GSAP + Lenis handle scroll animations (hero reveal, word fade-in, horizontal pin, etc.).
-3. The waitlist form at the bottom of the page sends a `POST /api/waitlist` with `{ email: "..." }`.
-
-### Waitlist Form (`script.js` → `initializeWaitlistForm`)
-
-- On submit: POST to `/api/waitlist` as JSON: `{ email, source? }`.
-- The `source` field is read from URL params (`?utm_source=`, `?ref=`, or `?source=`) on page load and is stored alongside the email for attribution. It is silently truncated to 64 chars.
-- A required privacy consent checkbox must be ticked before submission; an unchecked box shows a non-blocking error in the form note.
-- On 200: Show success message from the response (replaces the placeholder from `data.json`).
-- On 409: Show "already on the waitlist" message.
-- On error: Show error in the form note area.
-- Disables the submit button during the request to prevent double-submission.
-
----
-
-## Waitlist Pipeline
-
-```
-User enters email + consent → [frontend] POST /api/waitlist
-                                    ↓
-                              [FastAPI] Validate email (Pydantic EmailStr)
-                                    ↓
-                              [Turso/SQLite] INSERT INTO waitlist (email, source, created_at)
-                                    ↓ (on success)
-                              [Resend] Send welcome email with List-Unsubscribe header
-                                    ↓
-                              Response → { message: "You are on the list..." }
-```
-
----
+All home-page copy lives in `static/data.json`. `static/index.html` provides the semantic landmarks, SEO metadata, JSON-LD, and SRI-protected CDN scripts. `static/script.js` fetches `data.json`, injects content safely, registers core interactivity first (waitlist form, navigation, mobile menu), and layers GSAP/Lenis scroll animations only when available and permitted by `prefers-reduced-motion`.
 
 ## Environment Variables
 
 | Variable | Default | Required | Description |
 |---|---|---|---|
-| `TURSO_DATABASE_URL` | `libsql://globrewwaitlist-pulkit3010.aws-ap-northeast-1.turso.io` | — | Turso database URL. Override with `sqlite:///...` for local development. |
-| `TURSO_AUTH_TOKEN` | (empty) | ✅ in prod | Turso database authentication token. Obtain it from the Turso CLI/dashboard; never commit it. |
-| `RESEND_API_KEY` | (empty) | — | Resend API key. If empty, email is skipped gracefully. |
-| `RESEND_FROM_EMAIL` | `onboarding@resend.dev` | — | Sender email. Replace with a verified domain address before launch. |
-| `RESEND_FROM_NAME` | `JAGAVE` | — | Sender display name used in the `From` field. |
-| `PUBLIC_ORIGIN` | `http://localhost:8000` | ✅ in prod | Public site origin (no trailing slash). Used for CORS and the unsubscribe URL inside emails. |
-| `PORT` | `8000` | — | Server port (also accepts CLI arg: `python server.py 8080`) |
+| `TURSO_DATABASE_URL` | `libsql://globrewwaitlist-pulkit3010.aws-ap-northeast-1.turso.io` | — | Turso libSQL URL in prod, or `sqlite:///./waitlist_local.db` locally. |
+| `TURSO_AUTH_TOKEN` | (empty) | ✅ in prod | Turso database auth token. Never commit real tokens. |
+| `RESEND_API_KEY` | (empty) | — | Resend API key (`re_...`). If empty, emails are skipped gracefully. |
+| `RESEND_FROM_EMAIL` | `onboarding@resend.dev` | — | Verified sender email address. |
+| `RESEND_FROM_NAME` | `JAGAVE` | — | Sender display name. |
+| `PUBLIC_ORIGIN` | `http://localhost:8000` | ✅ in prod | Public site origin (no trailing slash) for CORS and unsubscribe links. |
+| `UNSUBSCRIBE_SECRET` | ephemeral random hex | ✅ in prod | HMAC-SHA256 secret signing unsubscribe tokens so links survive restarts. |
+| `RATE_LIMIT_MAX_REQUESTS` | `5` | — | Max `POST /api/waitlist` requests per IP per window. |
+| `RATE_LIMIT_WINDOW_SECONDS` | `60` | — | Rate-limit sliding window duration in seconds. |
+| `PORT` | `8000` | — | HTTP listen port (overridable via `python server.py <port>`). |
 
----
+## Manual Testing Guide
+
+Start the server locally with SQLite:
+
+```bash
+cp .env.example .env
+python server.py 8000
+```
+
+### 1. Security Isolation & Headers
+Confirm that sensitive files return `404` and security headers are present:
+```bash
+curl -i http://localhost:8000/.env              # Expect 404 (branded 404 page)
+curl -i http://localhost:8000/server.py         # Expect 404
+curl -i http://localhost:8000/.git/config       # Expect 404
+curl -I http://localhost:8000/                  # Expect X-Frame-Options: DENY, CSP, X-Content-Type-Options: nosniff
+```
+
+### 2. Health Check & Public Assets
+```bash
+curl -s http://localhost:8000/healthz           # Expect {"status":"ok","database":"connected"}
+curl -I http://localhost:8000/privacy.html      # Expect 200 text/html
+curl -I http://localhost:8000/sitemap.xml       # Expect 200 application/xml
+curl -I http://localhost:8000/favicon.svg       # Expect 200 image/svg+xml
+curl -I http://localhost:8000/favicon.ico       # Expect 200 image/x-icon
+curl -I http://localhost:8000/apple-touch-icon.png  # Expect 200 image/png
+curl -I http://localhost:8000/images/og.jpg     # Expect 200 image/jpeg
+curl -I http://localhost:8000/images/hero-coffee-morning.webp  # Expect 200 image/webp (~35 KB)
+```
+
+### 3. Waitlist API (201, Case Normalization, Validation, Honeypot, Rate Limit)
+```bash
+# 1) New signup -> Expect 201 Created
+curl -i -X POST http://localhost:8000/api/waitlist \
+  -H "Content-Type: application/json" \
+  -d '{"email":"Alice@Example.COM","source":"instagram"}'
+
+# 2) Case-variant duplicate -> Expect 409 Conflict
+curl -i -X POST http://localhost:8000/api/waitlist \
+  -H "Content-Type: application/json" \
+  -d '{"email":"alice@example.com"}'
+
+# 3) Malformed email -> Expect 422 with plain-string "detail"
+curl -i -X POST http://localhost:8000/api/waitlist \
+  -H "Content-Type: application/json" \
+  -d '{"email":"not-an-email"}'
+
+# 4) Invalid source injection -> Expect 422
+curl -i -X POST http://localhost:8000/api/waitlist \
+  -H "Content-Type: application/json" \
+  -d '{"email":"bob@example.com","source":"<img src=x onerror=alert(1)>"}'
+
+# 5) Rate limit -> Repeat 6 times within 60s -> 6th returns 429 Too Many Requests + Retry-After
+```
+
+### 4. Unsubscribe Flow
+Generate a valid token for `alice@example.com` and test both the browser confirmation page and one-click POST:
+```bash
+TOKEN=$(python -c "import server; print(server.generate_unsubscribe_token('alice@example.com'))")
+
+# Open confirmation page in browser or inspect via curl (Expect 200)
+curl -i "http://localhost:8000/unsubscribe?email=alice@example.com&token=${TOKEN}"
+
+# Trigger RFC 8058 One-Click unsubscribe (Expect 200)
+curl -i -X POST "http://localhost:8000/unsubscribe?email=alice@example.com&token=${TOKEN}" \
+  -d "List-Unsubscribe=One-Click" -H "Accept: application/json"
+```
+
+### 5. UI, Visual & Accessibility Walkthrough in Browser
+Open `http://localhost:8000/` in Chrome/Firefox/Safari:
+1. **Images:** Scroll through Hero, `03 / Formula` (7 ingredient cards), and `05 / Preview` (3 cards) — confirm every image renders crisply with zero `"Image arriving with the first pour"` placeholders.
+2. **Marquee:** Check the ingredient banner on both desktop and mobile DevTools (`390×844`) — confirm it loops smoothly with no seam jump.
+3. **Preview CTAs:** Click *"Explore the Coffee"* (`#features`), *"Discover the Formula"* (`#formula`), and *"Explore the Ritual"* (`#ritual`) — confirm each scrolls to its matching section.
+4. **Waitlist Form UX:**
+   - Submit an invalid email (e.g. `abc`) → inline error appears in the note area, then automatically restores `↗ Pre-launch updates · No purchase required`.
+   - Submit a valid email without checking consent → inline consent error appears and restores.
+   - Click **Privacy Policy** → opens `privacy.html` (no 404).
+   - Check consent and submit → success message appears.
+5. **Keyboard & Accessibility:**
+   - Press `Tab` from the top of the page → **"Skip to content"** appears; every link, button, and input shows a clear focus outline.
+   - Resize to mobile (`< 900px`): tabbing does **not** enter the closed mobile menu; open the burger menu → focus moves inside, `Escape` closes it and returns focus to the burger button.
+6. **CDN Resilience:** In DevTools Network tab, block `cdn.jsdelivr.net` and reload → the page remains fully readable and the waitlist form still submits cleanly.
+
+## Automated Tests & Linting
+
+```bash
+pip install pytest httpx ruff
+ruff check server.py tests/
+pytest
+```
 
 ## Deployment Notes
 
-- **Database:** Set `TURSO_AUTH_TOKEN` in the deployment environment. The configured database is `globrewwaitlist-pulkit3010` in Turso's AWS Tokyo region. The server auto-creates the `waitlist` table and applies its idempotent SQLite schema check on startup.
-- **Resend:** Set `RESEND_API_KEY` to a real API key (from [resend.com](https://resend.com)). The free tier allows 100 emails/day.
-- **Verified domain:** Before launch, verify your sending domain in Resend and update `RESEND_FROM_EMAIL` to an address on that domain. The default `onboarding@resend.dev` only delivers to your own Resend account.
-- **`PUBLIC_ORIGIN`:** Must be set to the deployed URL (e.g. `https://jagave.com`) so the CORS allowlist matches and the unsubscribe link inside emails points at the real site. No trailing slash.
-- **Images:** Drop the 11 product / hero photos into `images/` using the filenames in `image-prompts.md` (e.g. `images/hero-coffee-morning.jpg`, `images/ingredient-arabica.jpg`). `data.json` already references these local paths.
-- **Static assets:** `index.html`, `privacy.html`, `terms.html`, `404.html`, `favicon.svg`, `robots.txt`, `style.css`, `script.js`, and `data.json` are served by FastAPI's `StaticFiles` mount.
-- **Uvicorn production:** For production, consider using `gunicorn -k uvicorn.workers.UvicornWorker server:app` or running uvicorn directly with more workers.
-- The `.env` file is gitignored (already in `.gitignore`).
-
----
+- **Secrets:** Set `TURSO_AUTH_TOKEN`, `UNSUBSCRIBE_SECRET`, `PUBLIC_ORIGIN`, and `RESEND_API_KEY` in your hosting environment.
+- **Git history note:** If an older Turso token was previously committed to git history, ensure that token is revoked/rotated in Turso and optionally scrub git history with `git filter-repo`.
+- **Container:** Build and run via Docker:
+  ```bash
+  docker build -t jagave-waitlist .
+  docker run --rm -p 8000:8000 --env-file .env jagave-waitlist
+  ```
 
 ## Workflow & Conventions
 
-- **Branching:** `main` is the stable branch. Feature branches prefixed with `add/` or `fix/`.
-- **Content edits:** All text on the home page is in `data.json` — no need to touch HTML for copy changes.
-- **Legal pages:** `privacy.html` and `terms.html` are hand-edited. They are not data-driven. Review with counsel before launch.
-- **Adding deps:** Add to `requirements.txt` AND run `pip freeze | grep <pkg> >> requirements.txt` (but deduplicate).
-- **Linting:** No linter configured yet. Try to keep Python consistent with the style in `server.py` (PEP-8-ish, 4-space indent).
-- **Schema changes:** For now, small additive changes go in the `startup()` migration block. Anything destructive (renames, type changes, drops) should move to Alembic.
-- Always test the waitlist flow end-to-end: submit an email → check DB → check Resend dashboard → click unsubscribe.
+- **Default branch:** `master` (feature branches prefixed with `add/` or `fix/`).
+- **Content edits:** Update `static/data.json` for home-page copy; `static/privacy.html` and `static/terms.html` are hand-edited legal pages (review with counsel before launch).
+- **CI:** Every push/PR runs `ruff check`, `pytest`, and `pip-audit` via `.github/workflows/ci.yml`.
