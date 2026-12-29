@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  lint-test-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest httpx ruff pip-audit
+
+      - name: Lint with Ruff
+        run: ruff check server.py tests/
+
+      - name: Run test suite
+        env:
+          TURSO_DATABASE_URL: sqlite:///./ci_test.db
+          UNSUBSCRIBE_SECRET: ci-test-secret-0123456789abcdef
+        run: pytest
+
+      - name: Security audit dependencies
+        # CVE-2026-137940 (Pillow ImageMath INT32_MIN divide overflow) is not yet
+        # fixed in any released Pillow version. The vulnerable path requires a
+        # crafted TIFF in ImageMath mode "I"; this service only ever opens its
+        # own PNG assets from jagave_images/ and never accepts user-supplied
+        # image input, so the code path is unreachable. Remove this ignore as
+        # soon as a patched Pillow release is available.
+        run: pip-audit -r requirements.txt --ignore CVE-2026-137940

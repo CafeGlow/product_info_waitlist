@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title id="page-title">JAGAVE — Pre-launch ritual for inner radiance</title>
+<title id="page-title">JAGAVE — Coffee, reimagined for everyday radiance</title>
 <meta name="description" content="JAGAVE — freeze-dried Arabica coffee blended with vegan collagen peptides, glutathione and skin-focused nutrients. One 10 g sachet, made for mornings. Join the pre-launch waitlist.">
 <meta name="theme-color" content="#FDFBF7">
 <link rel="canonical" href="https://jagave.com/">
@@ -11,12 +11,15 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" as="image" href="images/hero-coffee-morning.webp">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="JAGAVE — Pre-launch ritual for inner radiance">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="JAGAVE — Coffee, reimagined for everyday radiance">
 <meta property="og:description" content="Freeze-dried Arabica coffee blended with vegan collagen peptides, glutathione and skin-focused nutrients. One 10 g sachet, made for mornings.">
 <meta property="og:image" content="https://jagave.com/images/og.jpg">
+<meta property="og:image:alt" content="JAGAVE freeze-dried Arabica coffee sachet beside a ceramic cup">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jagave.com/">
@@ -24,9 +27,45 @@
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="JAGAVE — Pre-launch ritual for inner radiance">
+<meta name="twitter:title" content="JAGAVE — Coffee, reimagined for everyday radiance">
 <meta name="twitter:description" content="Freeze-dried Arabica coffee blended with vegan collagen peptides, glutathione and skin-focused nutrients. One 10 g sachet, made for mornings.">
 <meta name="twitter:image" content="https://jagave.com/images/og.jpg">
+
+<!-- Structured Data (JSON-LD) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "name": "JAGAVE",
+      "url": "https://jagave.com/",
+      "logo": "https://jagave.com/favicon.svg",
+      "email": "hello@jagave.com"
+    },
+    {
+      "@type": "WebSite",
+      "name": "JAGAVE",
+      "url": "https://jagave.com/"
+    },
+    {
+      "@type": "Product",
+      "name": "JAGAVE Formula No. 001",
+      "description": "Freeze-dried Arabica coffee blended with 2,800 mg vegan collagen peptides, 500 mg liposomal glutathione, and skin-supportive nutrients in a 10 g instant sachet.",
+      "brand": {
+        "@type": "Brand",
+        "name": "JAGAVE"
+      },
+      "image": "https://jagave.com/images/hero-coffee-morning.webp",
+      "offers": {
+        "@type": "Offer",
+        "availability": "https://schema.org/PreOrder",
+        "url": "https://jagave.com/#waitlist"
+      }
+    }
+  ]
+}
+</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,17 +74,33 @@
 </head>
 <body>
 
-<div class="cursor-dot"></div>
-<div class="cursor-ring"></div>
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+
+<noscript>
+  <div class="noscript-banner">
+    <strong>JAGAVE — Coffee, reimagined for everyday radiance.</strong>
+    Freeze-dried Arabica coffee blended with 2,800 mg vegan collagen peptides, 500 mg glutathione, and skin-supportive nutrients in one 10 g sachet.
+    JavaScript is required to load the interactive preview and waitlist form. You can also write to us directly at
+    <a href="mailto:hello@jagave.com">hello@jagave.com</a> or read our <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Service</a>.
+  </div>
+</noscript>
+
+<div class="site-error-banner" id="site-load-error" role="alert" hidden>
+  <span>We could not load the page content. Please check your connection and try again.</span>
+  <button type="button" id="site-retry-btn" class="btn">Retry</button>
+</div>
 
 <!-- ============ NAV ============ -->
-<nav class="nav" id="nav">
+<nav class="nav" id="nav" aria-label="Primary navigation">
   <div class="nav-inner">
-    <a href="#" class="nav-logo" data-hover><span id="nav-brand"></span><sup id="nav-mark"></sup></a>
+    <a href="#hero" class="nav-logo" data-hover><span id="nav-brand">JAGAVE</span><sup id="nav-mark">JG</sup></a>
     <ul class="nav-links" id="nav-links"></ul>
     <div class="nav-actions">
-      <a href="#waitlist" class="nav-action" id="nav-waitlist" data-hover></a>
-      <button class="nav-burger" id="nav-burger" aria-label="Menu">
+      <a href="#waitlist" class="nav-action" id="nav-waitlist" data-hover>Join the Waitlist</a>
+      <button type="button" class="nav-burger" id="nav-burger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu">
         <span></span><span></span>
       </button>
     </div>
@@ -53,7 +108,9 @@
 </nav>
 
 <!-- Mobile Menu -->
-<div class="mobile-menu" id="mobile-menu" data-list="mobile-nav"></div>
+<div class="mobile-menu" id="mobile-menu" data-list="mobile-nav" role="dialog" aria-modal="true" aria-label="Navigation menu" inert></div>
+
+<main id="main-content">
 
 <!-- ============ HERO ============ -->
 <section class="hero" id="hero">
@@ -79,7 +136,7 @@
     <div class="hero-right" id="hero-right">
       <div class="hero-frame">
         <span class="hero-frame-tag" id="hero-frame-tag"></span>
-        <img id="hero-image" alt="">
+        <img id="hero-image" alt="JAGAVE freeze-dried Arabica coffee sachet beside a ceramic cup" fetchpriority="high" decoding="async">
         <span class="hero-frame-num" id="hero-frame-num"></span>
       </div>
       <span class="hero-side-text" id="hero-side-text"></span>
@@ -88,7 +145,7 @@
 </section>
 
 <!-- ============ MARQUEE ============ -->
-<div class="marquee">
+<div class="marquee" aria-label="Key formula ingredients">
   <div class="marquee-track" data-list="marquee"></div>
 </div>
 
@@ -107,7 +164,7 @@
       <span class="sig-line"></span>
       <div>
         <div class="sig-text" id="manifesto-signature"></div>
-        <div class="sig-name" id="manifesto-founder" style="margin-top: 0.6rem;"></div>
+        <div class="sig-name" id="manifesto-founder"></div>
       </div>
     </div>
   </div>
@@ -150,7 +207,7 @@
     <div class="pin-progress-label" id="pin-progress-label"></div>
     <div class="pin-progress"><div class="bar" id="pin-bar"></div></div>
     <div class="pin-instructions">
-      <span class="arrow-h">→</span>
+      <span class="arrow-h" aria-hidden="true">→</span>
       <span id="pin-instructions"></span>
     </div>
   </div>
@@ -180,16 +237,16 @@
   </div>
 </section>
 
-<!-- ============ TESTIMONIAL ============ -->
-<section class="testimonial">
-  <blockquote>
-    <div class="mark">"</div>
+<!-- ============ PRE-LAUNCH STATUS NOTE ============ -->
+<section class="testimonial" aria-label="Pre-launch development status">
+  <figure class="status-note">
+    <div class="mark" aria-hidden="true">✦</div>
     <p id="testimonial-quote"></p>
-    <cite>
+    <figcaption>
       <span class="name" id="testimonial-name"></span>
       <span class="role" id="testimonial-role"></span>
-    </cite>
-  </blockquote>
+    </figcaption>
+  </figure>
 </section>
 
 <!-- ============ WAITLIST ============ -->
@@ -202,27 +259,34 @@
     </div>
     <form class="newsletter-form" id="waitlist-form" novalidate>
       <div class="input-row">
-        <input id="waitlist-email" type="email" required data-hover>
+        <label for="waitlist-email" class="sr-only">Email address</label>
+        <input id="waitlist-email" name="email" type="email" autocomplete="email" required data-hover>
         <button type="submit" data-hover>
-          <span id="waitlist-button"></span>
-          <span>→</span>
+          <span id="waitlist-button">Join the Waitlist</span>
+          <span aria-hidden="true">→</span>
         </button>
+      </div>
+      <div class="hp-field" aria-hidden="true">
+        <label for="waitlist-website">Website</label>
+        <input type="text" id="waitlist-website" name="website" tabindex="-1" autocomplete="off">
       </div>
       <label class="form-consent" for="waitlist-consent">
         <input type="checkbox" id="waitlist-consent" required>
         <span>I agree to the <a href="privacy.html">Privacy Policy</a> and to receive launch updates from JAGAVE.</span>
       </label>
-      <div class="form-note" id="waitlist-note"></div>
-      <div class="newsletter-success" id="waitlist-success"></div>
+      <div class="form-note" id="waitlist-note" role="status" aria-live="polite"></div>
+      <div class="newsletter-success" id="waitlist-success" role="status" aria-live="polite"></div>
     </form>
   </div>
 </section>
+
+</main>
 
 <!-- ============ FOOTER ============ -->
 <footer>
   <div class="footer-grid">
     <div class="footer-brand">
-      <div class="logo"><span id="footer-brand"></span><sup id="footer-mark" style="font-family: var(--font-mono); font-size: 0.5rem; letter-spacing: 0.2em; color: var(--gold); margin-left: 0.4rem;"></sup></div>
+      <div class="logo"><span id="footer-brand">JAGAVE</span><sup id="footer-mark" class="footer-mark">JG</sup></div>
       <p id="footer-description"></p>
     </div>
     <div class="footer-col">
@@ -244,11 +308,11 @@
   </div>
 </footer>
 
-<button class="back-to-top" id="back-to-top" data-hover aria-label="Back to top">↑</button>
+<button type="button" class="back-to-top" id="back-to-top" data-hover aria-label="Back to top">↑</button>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.13/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.13/dist/lenis.min.js" integrity="sha384-Nu2D9pzc3S/9RqOSipfAKa1eKIEtZEJtDUaf6rx5sEaCH3XN55fGolPs7PCMeMJu" crossorigin="anonymous"></script>
 <script src="script.js"></script>
 
 </body>

@@ -19,8 +19,8 @@
       "trailing": "for everyday radiance."
     },
     "subheadline": "Freeze-dried Arabica coffee blended with vegan collagen peptides and a considered mix of skin-supportive nutrients — all in one convenient 10 g sachet.",
-    "imageUrl": "jagave_images/Gemini_Generated_Image_9bwqc39bwqc39bwq.png",
-    "imageAlt": "Jagave coffee product image",
+    "imageUrl": "images/hero-coffee-morning.webp",
+    "imageAlt": "JAGAVE freeze-dried Arabica coffee sachet beside a ceramic cup",
     "frameTag": "Formula Study · No. 001",
     "frameNote": "↗ 10 g sachet",
     "sideText": "Instant · Plant-based · Made for daily use",
@@ -30,7 +30,7 @@
     ],
     "meta": [
       { "label": "Coffee", "value": "Arabica" },
-      { "label": "Vegan Peptides", "value": "2.8 g" },
+      { "label": "Vegan Peptides", "value": "2,800 mg" },
       { "label": "Glutathione", "value": "500 mg" },
       { "label": "Format", "value": "10 g sachet" }
     ]
@@ -48,9 +48,9 @@
     "sectionNum": "— 01 / Manifesto",
     "label": "Our Intention",
     "title": "A cup of coffee can be part of a more <em>considered</em> morning.",
-    "text": "Jagave brings together the familiarity of coffee and a purposeful blend of nutrients selected to complement a daily beauty and wellness routine. It is not a medicine or a shortcut. It is simply an easy, enjoyable ritual designed to fit into the morning you already have.",
+    "text": "JAGAVE brings together the familiarity of coffee and a purposeful blend of nutrients selected to complement a daily beauty and wellness routine. It is not a medicine or a shortcut. It is simply an easy, enjoyable ritual designed to fit into the morning you already have.",
     "signature": "\"Radiance is built through the rituals you return to.\"",
-    "founder": "— Jagave"
+    "founder": "— JAGAVE"
   },
   "principles": {
     "sectionNum": "— 02 / Principles",
@@ -108,8 +108,8 @@
       "botanicalName": "Coffea arabica",
       "origin": "Source to be confirmed",
       "dose": "5.0 g / 4.5 g",
-      "imageUrl": "images/ingredient-arabica.jpg",
-      "imageAlt": "Freeze-dried Arabica coffee granules"
+      "imageUrl": "images/ingredient-arabica.webp",
+      "imageAlt": "Freeze-dried Arabica coffee granules beside roasted coffee beans"
     },
     {
       "name": "Vegan Collagen Peptides",
@@ -118,8 +118,8 @@
       "botanicalName": "Vegan hydrolysed peptide analogue",
       "origin": "Supplier to be confirmed",
       "dose": "2,800 mg",
-      "imageUrl": "images/ingredient-vegan-peptides.png",
-      "imageAlt": "Fine vegan peptide powder"
+      "imageUrl": "images/ingredient-vegan-peptides.webp",
+      "imageAlt": "Fine vegan collagen peptide powder in a glass jar"
     },
     {
       "name": "Liposomal Glutathione",
@@ -128,8 +128,8 @@
       "botanicalName": "Liposomal glutathione",
       "origin": "Supplier to be confirmed",
       "dose": "500 mg",
-      "imageUrl": "images/ingredient-glutathione.png",
-      "imageAlt": "Liposomal glutathione ingredient powder"
+      "imageUrl": "images/ingredient-glutathione.webp",
+      "imageAlt": "Liposomal glutathione powder in a corked apothecary jar"
     },
     {
       "name": "Vitamin C",
@@ -138,8 +138,8 @@
       "botanicalName": "Microencapsulated vitamin C",
       "origin": "Supplier to be confirmed",
       "dose": "65 mg",
-      "imageUrl": "images/ingredient-vitamin-c.png",
-      "imageAlt": "Microencapsulated vitamin C powder"
+      "imageUrl": "images/ingredient-vitamin-c.webp",
+      "imageAlt": "Microencapsulated vitamin C powder with a dried citrus slice"
     },
     {
       "name": "Rice Ceramosides",
@@ -148,8 +148,8 @@
       "botanicalName": "Rice-derived ceramosides",
       "origin": "Supplier to be confirmed",
       "dose": "40 mg",
-      "imageUrl": "images/ingredient-rice-ceramosides.png",
-      "imageAlt": "Rice-derived ceramoside ingredient"
+      "imageUrl": "images/ingredient-rice-ceramosides.webp",
+      "imageAlt": "Rice-derived ceramoside powder in a ceramic dish with rice stalks"
     },
     {
       "name": "Sodium Hyaluronate",
@@ -158,8 +158,8 @@
       "botanicalName": "Low-molecular-weight sodium hyaluronate",
       "origin": "Supplier to be confirmed",
       "dose": "40 mg",
-      "imageUrl": "images/ingredient-hyaluronate.png",
-      "imageAlt": "Sodium hyaluronate powder"
+      "imageUrl": "images/ingredient-hyaluronate.webp",
+      "imageAlt": "Sodium hyaluronate powder in a clear glass vial beside a water droplet"
     },
     {
       "name": "Astaxanthin",
@@ -168,14 +168,14 @@
       "botanicalName": "Astaxanthin",
       "origin": "Source to be confirmed",
       "dose": "8 mg",
-      "imageUrl": "images/ingredient-astaxanthin.png",
-      "imageAlt": "Astaxanthin ingredient powder"
+      "imageUrl": "images/ingredient-astaxanthin.webp",
+      "imageAlt": "Deep red astaxanthin powder in a glass dish on dark stone"
     }
   ],
   "ritualMeta": {
     "sectionNum": "— 04 / Ritual",
     "title": "One sachet,<br><em>one simple ritual</em>.",
-    "description": "Jagave is designed to fit into an ordinary morning without specialist equipment or a complicated routine."
+    "description": "JAGAVE is designed to fit into an ordinary morning without specialist equipment or a complicated routine."
   },
   "ritual": [
     {
@@ -202,7 +202,7 @@
   "preview": {
     "sectionNum": "— 05 / Preview",
     "title": "A ritual in <em>three parts</em>.",
-    "description": "Jagave is still in development. Explore the coffee, the formula and the simple daily practice the product is being designed around.",
+    "description": "JAGAVE is still in development. Explore the coffee, the formula and the simple daily practice the product is being designed around.",
     "cards": [
       {
         "tag": "Coffee",
@@ -210,7 +210,8 @@
         "name": "Arabica <em>Morning</em>",
         "description": "Freeze-dried Arabica and a plant-based creamer create the familiar, comforting base of the sachet.",
         "cta": "Explore the Coffee",
-        "imageUrl": "images/preview-coffee-base.png",
+        "ctaHref": "#features",
+        "imageUrl": "images/preview-coffee-base.webp",
         "imageAlt": "Arabica coffee in a minimal morning setting"
       },
       {
@@ -219,7 +220,8 @@
         "name": "Daily <em>Radiance</em>",
         "description": "A considered blend of vegan peptides, antioxidants, vitamins and skin-focused nutrients.",
         "cta": "Discover the Formula",
-        "imageUrl": "images/preview-formula.png",
+        "ctaHref": "#formula",
+        "imageUrl": "images/preview-formula.webp",
         "imageAlt": "Powdered functional ingredients arranged for a formula study"
       },
       {
@@ -228,20 +230,21 @@
         "name": "One <em>Sachet</em>",
         "description": "A simple instant format made to work with hot water or milk and the morning routine you already follow.",
         "cta": "Explore the Ritual",
-        "imageUrl": "images/preview-ritual.png",
+        "ctaHref": "#ritual",
+        "imageUrl": "images/preview-ritual.webp",
         "imageAlt": "A single coffee sachet beside a ceramic cup"
       }
     ]
   },
   "testimonial": {
-    "quote": "Jagave is currently in formulation and taste testing. Testimonials will be added only after structured product trials and appropriate consent.",
+    "quote": "JAGAVE is currently in formulation and taste testing. Testimonials will be added only after structured product trials and appropriate consent.",
     "name": "— Pre-launch note",
     "role": "Formula development in progress"
   },
   "waitlist": {
     "sectionNum": "— 06 / First Pour",
     "title": "Be there for the <em>first pour</em>.",
-    "description": "Jagave is preparing its first release. Leave your email for formulation notes, launch updates and an invitation when the product is ready.",
+    "description": "JAGAVE is preparing its first release. Leave your email for formulation notes, launch updates and an invitation when the product is ready.",
     "placeholder": "your@email.com",
     "button": "Join the Waitlist",
     "note": "↗ Pre-launch updates · No purchase required",
@@ -253,29 +256,24 @@
     "studioTitle": "Studio",
     "connectTitle": "Connect",
     "explore": [
+      { "label": "Our Principles", "href": "#features" },
       { "label": "The Formula", "href": "#formula" },
       { "label": "The Ritual", "href": "#ritual" },
-      { "label": "Our Story", "href": "#about" },
-      { "label": "Formula Notes", "href": "#formula" },
-      { "label": "Journal", "href": "#waitlist" }
+      { "label": "Our Story", "href": "#about" }
     ],
     "studio": [
-      { "label": "About Jagave", "href": "#about" },
-      { "label": "Contact", "href": "#waitlist" },
-      { "label": "Press", "href": "#waitlist" },
-      { "label": "Careers", "href": "#waitlist" },
-      { "label": "Instagram", "href": "#waitlist" },
+      { "label": "About JAGAVE", "href": "#about" },
+      { "label": "Contact", "href": "mailto:hello@jagave.com" },
       { "label": "Privacy Policy", "href": "privacy.html" },
       { "label": "Terms of Service", "href": "terms.html" }
     ],
     "connect": [
       { "label": "Join the Waitlist", "href": "#waitlist" },
-      { "label": "Founder Notes", "href": "#about" },
       { "label": "Ingredient Index", "href": "#formula" },
       { "label": "Ritual Guide", "href": "#ritual" },
-      { "label": "Pre-launch Studio", "href": "#hero" }
+      { "label": "Pre-launch Preview", "href": "#preview" }
     ],
-    "copyright": "© 2026 Jagave",
+    "copyright": "© 2026 JAGAVE",
     "credit": "Made with care"
   }
 }

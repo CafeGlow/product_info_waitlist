@@ -1,13 +1,23 @@
-.python-version
+# Environment & secrets
 .env
-.env.example
+.env.local
+.env.*.local
+
+# Local SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+.python-version
 venv/
-__pycache__/
-__pycache__/
+.venv/
 __pycache__/
 *.py[cod]
-venv/
+.pytest_cache/
+.ruff_cache/
+
+# Tooling & deployments
 .vercel
-.env*
-!.env.example
 .aider*
+.DS_Store

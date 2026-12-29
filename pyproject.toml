@@ -1,0 +1,21 @@
+[project]
+name = "jagave-waitlist"
+version = "2.0.0"
+description = "JAGAVE pre-launch marketing site and waitlist API"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+# Make the repository root importable so `import server` resolves when pytest is
+# invoked as a bare `pytest` command (the console-script entry point does not
+# add the current working directory to sys.path, unlike `python -m pytest`).
+pythonpath = ["."]
